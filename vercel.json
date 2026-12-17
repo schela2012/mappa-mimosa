@@ -1,0 +1,50 @@
+{
+ "buildCommand": "node genera-elenco-foto.js",
+ "outputDirectory": "public",
+ "headers": [
+  {
+   "source": "/foto/elenco.json",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=0, must-revalidate"
+    }
+   ]
+  },
+  {
+   "source": "/foto/(.*)\\.(jpg|jpeg|png|webp)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=86400"
+    }
+   ]
+  },
+  {
+   "source": "/(.*)",
+   "headers": [
+    {
+     "key": "Access-Control-Allow-Origin",
+     "value": "*"
+    },
+    {
+     "key": "Content-Security-Policy",
+     "value": "frame-ancestors *"
+    }
+   ]
+  },
+  {
+   "source": "/widget.js",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=300"
+    },
+    {
+     "key": "Access-Control-Allow-Origin",
+     "value": "*"
+    }
+   ]
+  }
+ ]
+}

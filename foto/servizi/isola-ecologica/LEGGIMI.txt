@@ -1,0 +1,3 @@
+Metti in questa cartella le foto di: isola ecologica.
+Formati: .jpg .jpeg .png .webp – consigliato lato lungo 1200-1600 px, sotto 400 KB.
+L'ordine è quello del nome del file: chiamale 01.jpg, 02.jpg, 03.jpg… La prima è quella che si vede per prima.
