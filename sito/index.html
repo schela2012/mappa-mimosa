@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Mappa – Camping La Mimosa, Torrette di Fano</title>
 <meta name="description" content="Mappa interattiva del Camping La Mimosa a Torrette di Fano: alloggi, servizi, spiaggia e parcheggi con indicazioni.">
 <link rel="icon" type="image/svg+xml" href="icona.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
@@ -1716,7 +1716,7 @@ $('tSurr').onclick=e=>{SURR=!SURR;e.currentTarget.setAttribute('aria-pressed',SU
 $('tAnim').onclick=e=>{ANIM=!ANIM;e.currentTarget.setAttribute('aria-pressed',ANIM);dirty=true;};
 $('tHQ').onclick=e=>{HQ=!HQ;e.currentTarget.setAttribute('aria-pressed',HQ);dirty=true;};
 const stage=$('stage'),ptrs=new Map();let moved=0,last=null,pinch=0;
-stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];tween=null;pinch=0;window.__pA=null;stage.classList.add('drag');});
+stage.addEventListener('pointerdown',e=>{/* un dito che si appoggia da solo inizia sempre un gesto nuovo: si dimenticano dita rimaste in memoria */if(e.isPrimary)ptrs.clear();if(ptrs.size>=2&&!ptrs.has(e.pointerId))return;try{stage.setPointerCapture(e.pointerId);}catch(_){}ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];tween=null;pinch=0;window.__pA=null;stage.classList.add('drag');});
 stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);const dx=e.clientX-p[0],dy=e.clientY-p[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
   const RC=document.documentElement.classList,CL=(RC.contains('sito')&&!RC.contains('preview'))||RC.contains('pvclean');
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];const dist=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,dist/pinch);pinch=dist;panBy(dx/2,dy/2);
@@ -1724,7 +1724,16 @@ stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const 
   else if(CL||(RC.contains('sito')&&e.pointerType!=='mouse')||e.buttons===2||e.buttons===4||e.shiftKey)panBy(dx,dy); /* cliente: un dito (o il mouse) sposta la mappa */
   else{cam.rot+=dx*.006;cam.tilt=Math.max(18*D2R,Math.min(90*D2R,cam.tilt-dy*.004));updCam();syncUI();}dirty=true;});
 const up=e=>{const was=moved<5&&ptrs.size===1;ptrs.delete(e.pointerId);window.__pA=null;pinch=0;stage.classList.remove('drag');if(was&&e.type==='pointerup')pick(e.clientX,e.clientY);};
-stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);stage.addEventListener('contextmenu',e=>e.preventDefault());
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+/* sicurezza per i telefoni: se il browser perde la fine di un dito, la mappa non deve restare "con un dito in più" (zoom muovendo un dito solo) */
+const gClear=()=>{ptrs.clear();window.__pA=null;pinch=0;stage.classList.remove('drag');};
+stage.addEventListener('lostpointercapture',e=>{if(ptrs.has(e.pointerId)){ptrs.delete(e.pointerId);window.__pA=null;pinch=0;if(!ptrs.size)stage.classList.remove('drag');}});
+['touchend','touchcancel'].forEach(t=>stage.addEventListener(t,e=>{if(!e.touches||e.touches.length===0)setTimeout(()=>{if(ptrs.size)gClear();},80);},{passive:true}));
+stage.addEventListener('touchstart',e=>{const n=e.touches?e.touches.length:0;if(n&&ptrs.size>n){const k=[...ptrs.keys()];k.slice(0,ptrs.size-n).forEach(id=>ptrs.delete(id));pinch=0;}},{passive:true});
+addEventListener('blur',gClear);document.addEventListener('visibilitychange',()=>{if(document.hidden)gClear();});
+/* mappa a pagina intera: il browser non deve ingrandire la pagina intera (sennò non si torna più indietro) */
+if(!window.MIMOSA_HOST){['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(document.documentElement.classList.contains('sito'))e.preventDefault();},{passive:false}));
+  document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1&&document.documentElement.classList.contains('sito')&&!e.target.closest('#info,#pv'))e.preventDefault();},{passive:false});}stage.addEventListener('contextmenu',e=>e.preventDefault());
 function panBy(dx,dy){const a=screenToWorld(0,0),b=screenToWorld(dx,dy);cam.cx-=b[0]-a[0];cam.cy-=b[1]-a[1];}
 function zoomAt(px,py,f){const a=screenToWorld(px,py);cam.s=Math.max(Math.min(.25,(window.mimosaMinS||.25)),Math.min(3.5,cam.s*f)); /* sul telefono si può rimpicciolire fino a vedere tutto */const b=screenToWorld(px,py);cam.cx+=a[0]-b[0];cam.cy+=a[1]-b[1];dirty=true;}
 stage.addEventListener('wheel',e=>{if(window.__embedInline&&!e.ctrlKey&&!e.metaKey){window.__embedHint&&__embedHint();return;}e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0012));},{passive:false});
