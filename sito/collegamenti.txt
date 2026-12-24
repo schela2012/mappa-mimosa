@@ -1,0 +1,25 @@
+# Pulsante "Vai alla pagina" nelle schede della mappa.
+# Una riga per ogni categoria:   nome = indirizzo
+# Il nome è quello della cartella delle foto (es. posidonia, girasole, piscina, ristorante).
+# Per un solo alloggio scrivi la categoria e il numero (es. ginestra 4 = https://...): vale solo per quello.
+# Le righe che iniziano con # non contano.
+
+posidonia = https://www.campinglamimosa.it/chalet-posidonia-camping-it.php
+fiordaliso = https://www.campinglamimosa.it/chalet-posti-46.php
+fiordaliso style = https://www.campinglamimosa.it/chalet-fiordaliso-style.php
+passiflora = https://www.campinglamimosa.it/chalet-posti-4.php
+girasole = https://www.campinglamimosa.it/chalet-posti-4-2.php
+gelsomino = https://www.campinglamimosa.it/chalet-posti-5-1.php
+giglio = https://www.campinglamimosa.it/bungalows-in-legno.php
+gardenia = https://www.campinglamimosa.it/casette-in-legno.php
+ginestra = https://www.campinglamimosa.it/bungalows-in-muratura.php
+piazzole con bagno = https://www.campinglamimosa.it/piazzole-per-campeggio.php
+roulotte = https://www.campinglamimosa.it/piazzole-per-campeggio.php
+casa la mimosa = https://www.vacanzamarefano.it/
+spiaggia attrezzata = https://www.campinglamimosa.it/la-spiaggia.php
+piscina = https://www.campinglamimosa.it/la-piscina.php
+idromassaggio = https://www.campinglamimosa.it/idromassaggio.php
+palestra = https://www.campinglamimosa.it/area-benessere-campeggio.php
+ristorante = https://www.campinglamimosa.it/il-bar-and-ristorante.php
+bar = https://www.campinglamimosa.it/il-bar-and-ristorante.php
+teatro animazione = https://www.campinglamimosa.it/animazione-campeggio.php
