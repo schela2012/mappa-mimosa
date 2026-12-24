@@ -1773,7 +1773,7 @@ window.MIMOSA_COLL_TXT=window.MIMOSA_COLL_TXT||"# Pulsante \"Vai alla pagina\" n
     if(c.startsWith('sistemazioni/')&&it.kind==='point'){const u=M[slugF(last+' '+it.name)]||M[slugF(last+'/'+it.name)];if(u)return u;}
     return M[slugF(last)]||M[slugF(c)]||null;};})();
 window.mimosaFotoDi=function(it){const F=window.MIMOSA_FOTO||{},c=mimosaCartella(it);if(!c)return [];const L=d=>(F[d]||[]).map(f=>(window.MIMOSA_BASE||'')+'foto/'+d+'/'+f);
-  const own=c.startsWith('sistemazioni/')&&it.kind==='point'?L(c+'/'+slugF(it.name)):[];return own.concat(L(c));};
+  const own=c.startsWith('sistemazioni/')&&it.kind==='point'?L(c+'/'+slugF(it.name)):[];return own.length?own:L(c);}; /* se l'alloggio ha foto sue si vedono solo quelle, altrimenti quelle della categoria */
 function showInfo(it){const el=$('info');if(!it){el.classList.remove('on');return;}
   $('iname').textContent=it.name||it.type;$('itype').textContent=it.type&&it.type!==it.name?it.type:'';
   $('idesc').textContent=it.description||'';$('iphoto').innerHTML='';
