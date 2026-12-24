@@ -203,8 +203,8 @@
           case 'head': return head;
           case 'activeElement': return sr.activeElement || B;
           case 'styleSheets': return sr.styleSheets;
-          case 'elementFromPoint': return function (x, y) { return sr.elementFromPoint(x, y); };
-          case 'elementsFromPoint': return function (x, y) { return sr.elementsFromPoint(x, y); };
+          case 'elementFromPoint': return function (x, y) { var h = HR(); return sr.elementFromPoint(x + h.left, y + h.top); };
+          case 'elementsFromPoint': return function (x, y) { var h = HR(); return sr.elementsFromPoint(x + h.left, y + h.top); };
           case 'getSelection': return function () { return sr.getSelection ? sr.getSelection() : D.getSelection(); };
           case 'addEventListener': return function (ty, f, o) { addL(D, ty, f, o); };
           case 'removeEventListener': return function (ty, f, o) { remL(D, ty, f, o); };
@@ -243,6 +243,9 @@
       get: function (t, k) { if (k === Symbol.unscopables) return undefined; return winP[k]; }
     });
 
+    /* coordinate: la mappa ragiona come se il riquadro fosse l'intera finestra (angolo in alto a sinistra = 0,0).
+       Per gli eventi e le misure che vengono dalla mappa si toglie la posizione del riquadro nella pagina. */
+    installCoords(box, sr);
     W.MIMOSA_SITO = true; W.MIMOSA_HOST = box; W.MIMOSA_BASE = BASE;
     var q = box.getAttribute('data-cerca'); if (q) W.MIMOSA_CERCA = q;
     try { new Function('__mmScope', 'with(__mmScope){\n' + code + '\n}')(scope); }
@@ -250,6 +253,30 @@
 
     var last = '';
     new ResizeObserver(function () { var k = box.clientWidth + 'x' + box.clientHeight; if (k !== last) { last = k; fireResize(); } }).observe(box);
+  }
+
+  var GBR = Element.prototype.getBoundingClientRect, HBOX = null, HSR = null;
+  function HR() { return HBOX ? GBR.call(HBOX) : { left: 0, top: 0 }; }
+  function installCoords(box, sr) {
+    HBOX = box; HSR = sr;
+    Element.prototype.getBoundingClientRect = function () {
+      var r = GBR.call(this);
+      if (this !== HBOX && this.getRootNode && this.getRootNode() === HSR) { var h = GBR.call(HBOX); return new DOMRect(r.left - h.left, r.top - h.top, r.width, r.height); }
+      return r;
+    };
+    var P = MouseEvent.prototype;
+    function inside(ev) {
+      if (ev.__mmIn === undefined) { var path = ev.composedPath ? ev.composedPath() : []; var t = path.length ? path[0] : ev.target; ev.__mmIn = !!(t && t !== HBOX && t.getRootNode && t.getRootNode() === HSR); }
+      if (ev.__mmIn && !ev.__mmOff) ev.__mmOff = GBR.call(HBOX);
+      return ev.__mmIn;
+    }
+    [['clientX', 'left'], ['clientY', 'top'], ['x', 'left'], ['y', 'top'], ['pageX', 'left'], ['pageY', 'top']].forEach(function (pr) {
+      var d = Object.getOwnPropertyDescriptor(P, pr[0]); if (!d || !d.get) return; var g = d.get, side = pr[1], isPage = pr[0].indexOf('page') === 0;
+      Object.defineProperty(P, pr[0], { configurable: true, enumerable: d.enumerable, get: function () {
+        var v = g.call(this); if (!inside(this)) return v;
+        return v - this.__mmOff[side] - (isPage ? (side === 'left' ? window.scrollX : window.scrollY) : 0);
+      } });
+    });
   }
 
   /* carica quando il riquadro sta per entrare nello schermo */
